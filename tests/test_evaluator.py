@@ -12,7 +12,21 @@ HAS_NODE_MODULES = (ROOT / "node_modules" / "@ethereumjs" / "evm").exists()
 pytestmark = pytest.mark.skipif(not HAS_NODE_MODULES, reason="run npm install first")
 
 
-@pytest.mark.parametrize("task_name", ["add_zero", "double", "square", "dup_pop"])
+@pytest.mark.parametrize(
+    "task_name",
+    [
+        "add_zero",
+        "double",
+        "square",
+        "dup_pop",
+        "erc20_balanceof",
+        "erc20_transfer",
+        "proxy_delegatecall",
+        "vault_preview_deposit",
+        "router_get_amount_out",
+        "fee_splitter",
+    ],
+)
 def test_reference_optimizer_is_valid_and_saves_gas(task_name):
     task = load_task(ROOT / "tasks" / f"{task_name}.json")
     seed = derive_eval_seed(task["task_id"], "0x" + "ab" * 32)
