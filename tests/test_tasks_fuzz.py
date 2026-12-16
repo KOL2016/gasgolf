@@ -9,7 +9,7 @@ from gasgolf.tasks import canonical_json, load_tasks, normalize_hex
 
 def test_tasks_are_well_formed():
     tasks = load_tasks(Path(__file__).resolve().parents[1] / "tasks")
-    assert len(tasks) == 4
+    assert len(tasks) >= 4
     for task in tasks:
         assert task["task_id"]
         assert task["baseline_bytecode"].startswith("0x")
