@@ -2,7 +2,37 @@
 
 from __future__ import annotations
 
-from typing import Mapping
+from collections import defaultdict
+from typing import Iterable, Mapping
+
+
+def effective_submission_scores(submissions: Iterable[Mapping[str, object]]) -> dict[str, float]:
+    """Collapse identical candidate submissions before weight normalization.
+
+    A Sybil can register several hotkeys and submit the same candidate bytecode
+    for the same task. Without this step each hotkey would earn the full score
+    and the per-miner cap could be bypassed by a coalition. Here all hotkeys
+    that submit the same ``candidate_hash`` on the same task share one score
+    unit equally; a single hotkey therefore earns the same weight as before,
+    while N identical copies earn ``1/N`` each and the same total.
+    """
+    groups: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for item in submissions:
+        hotkey = str(item.get("hotkey", ""))
+        task_id = str(item.get("task_id", ""))
+        candidate_hash = str(item.get("candidate_hash", ""))
+        score = max(0.0, float(item.get("score_bps", 0.0)))
+        if not hotkey or not task_id or not candidate_hash or score <= 0:
+            continue
+        key = (task_id, candidate_hash)
+        groups[key][hotkey] = max(groups[key].get(hotkey, 0.0), score)
+
+    effective: dict[str, float] = defaultdict(float)
+    for submitters in groups.values():
+        share = 1.0 / len(submitters)
+        for hotkey, score in submitters.items():
+            effective[hotkey] += score * share
+    return dict(effective)
 
 
 def normalized_weights(

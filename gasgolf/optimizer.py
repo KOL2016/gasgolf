@@ -20,6 +20,7 @@ OR = 0x17
 XOR = 0x18
 CALLDATALOAD = 0x35
 POP = 0x50
+JUMPDEST = 0x5B
 PUSH0 = 0x5F
 PUSH1 = 0x60
 DUP1 = 0x80
@@ -30,6 +31,12 @@ RETURN = 0xF3
 class Op:
     opcode: int
     data: bytes = b""
+    # Original bytecode jump target encoded by this PUSH, if any. Filled in by
+    # ``_analyze_jump_targets`` and re-encoded after peephole shrinking so that
+    # Solidity's PUSH2 <offset> jump destinations stay valid.
+    jump_target: int | None = None
+    # Original offset of JUMPDEST ops, used to build the old->new offset table.
+    orig_offset: int | None = None
 
     def byte_length(self) -> int:
         return 1 + len(self.data)
@@ -41,20 +48,44 @@ def _push_width(opcode: int) -> int:
     return 0
 
 
-def disassemble(bytecode: bytes) -> list[Op]:
-    ops: list[Op] = []
+def disassemble(bytecode: bytes, *, track_jump_targets: bool = False) -> list[Op]:
+    raw_ops: list[Op] = []
+    offsets: list[int] = []
     i = 0
     while i < len(bytecode):
+        offsets.append(i)
         opcode = bytecode[i]
         i += 1
         width = _push_width(opcode)
         if width:
             if i + width > len(bytecode):
                 raise ValueError("truncated PUSH instruction in bytecode")
-            ops.append(Op(opcode, bytecode[i : i + width]))
+            raw_ops.append(Op(opcode, bytecode[i : i + width]))
             i += width
         else:
-            ops.append(Op(opcode))
+            raw_ops.append(Op(opcode))
+    if not track_jump_targets:
+        return raw_ops
+    jumpdests = {
+        offset for offset, op in zip(offsets, raw_ops) if op.opcode == JUMPDEST
+    }
+    ops: list[Op] = []
+    for idx, (offset, op) in enumerate(zip(offsets, raw_ops)):
+        if op.opcode == JUMPDEST:
+            op = Op(op.opcode, op.data, orig_offset=offset)
+        elif 0x60 <= op.opcode <= 0x7F:
+            target = int.from_bytes(op.data, "big")
+            # Solidity encodes internal jump targets (including return
+            # addresses) as PUSH2. PUSH1 constants collide with small data
+            # values such as revert-string lengths, so only treat PUSH1 as a
+            # target when it immediately feeds JUMP/JUMPI.
+            direct_jump = (
+                idx + 1 < len(raw_ops)
+                and raw_ops[idx + 1].opcode in {0x56, 0x57}
+            )
+            if target in jumpdests and (len(op.data) >= 2 or direct_jump):
+                op = Op(op.opcode, op.data, jump_target=target)
+        ops.append(op)
     return ops
 
 
@@ -95,13 +126,34 @@ def _replace_once(ops: list[Op]) -> tuple[list[Op], bool]:
     return ops, False
 
 
+def _relocate_jump_targets(ops: list[Op]) -> list[Op]:
+    """Re-encode PUSH jump targets after peephole shrinking moved code."""
+    new_offsets: dict[int, int] = {}
+    cursor = 0
+    for op in ops:
+        if op.orig_offset is not None:
+            new_offsets[op.orig_offset] = cursor
+        cursor += op.byte_length()
+    relocated: list[Op] = []
+    for op in ops:
+        if op.jump_target is not None:
+            target = new_offsets[op.jump_target]
+            width = len(op.data)
+            if target >= 1 << (8 * width):
+                raise ValueError("relocated jump target does not fit PUSH width")
+            op = Op(op.opcode, target.to_bytes(width, "big"), orig_offset=op.orig_offset)
+        relocated.append(op)
+    return relocated
+
+
 def optimize_bytecode(bytecode: str) -> str:
     raw = bytecode[2:] if bytecode.lower().startswith("0x") else bytecode
-    ops = disassemble(bytes.fromhex(raw))
+    ops = disassemble(bytes.fromhex(raw), track_jump_targets=True)
     changed = True
     # Bound iterations to prevent pathological inputs from spinning.
-    for _ in range(1000):
+    for _ in range(20_000):
         ops, changed = _replace_once(ops)
         if not changed:
             break
+    ops = _relocate_jump_targets(ops)
     return "0x" + assemble(ops).hex()
