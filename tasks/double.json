@@ -1,0 +1,19 @@
+{
+  "task_id": "double-v1",
+  "title": "Replace constant multiplication with DUP1 ADD",
+  "description": "The baseline computes calldata[0:32] * 2 using PUSH1 2 + MUL. Rewrite the operation using DUP1 + ADD.",
+  "baseline_bytecode": "0x60026000350260005260206000f3",
+  "public_calldata": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  ],
+  "hardfork": "cancun",
+  "gas_limit": 3000000,
+  "fuzz_vectors": 12,
+  "min_gain_bps": 10,
+  "max_bytecode_bytes": 24576,
+  "publisher": "GasGolf reference suite",
+  "license": "MIT"
+}

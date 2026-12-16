@@ -1,0 +1,19 @@
+{
+  "task_id": "square-v1",
+  "title": "Replace EXP with DUP1 MUL for x squared",
+  "description": "The baseline computes calldata[0:32] ** 2 via EXP. Replace it with DUP1 + MUL while preserving 256-bit wraparound behavior.",
+  "baseline_bytecode": "0x60026000350a60005260206000f3",
+  "public_calldata": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  ],
+  "hardfork": "cancun",
+  "gas_limit": 3000000,
+  "fuzz_vectors": 12,
+  "min_gain_bps": 10,
+  "max_bytecode_bytes": 24576,
+  "publisher": "GasGolf reference suite",
+  "license": "MIT"
+}

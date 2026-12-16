@@ -1,0 +1,19 @@
+{
+  "task_id": "add-zero-v1",
+  "title": "Eliminate redundant addition by zero",
+  "description": "The baseline returns calldata[0:32] + 0. Remove the identity ADD without changing observable behavior.",
+  "baseline_bytecode": "0x60003560000160005260206000f3",
+  "public_calldata": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  ],
+  "hardfork": "cancun",
+  "gas_limit": 3000000,
+  "fuzz_vectors": 12,
+  "min_gain_bps": 10,
+  "max_bytecode_bytes": 24576,
+  "publisher": "GasGolf reference suite",
+  "license": "MIT"
+}

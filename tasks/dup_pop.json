@@ -1,0 +1,19 @@
+{
+  "task_id": "dup-pop-v1",
+  "title": "Eliminate DUP1 POP stack no-op",
+  "description": "The baseline duplicates and immediately pops the calldata word. Remove the dead stack pair and use PUSH0 where possible.",
+  "baseline_bytecode": "0x600035805060005260206000f3",
+  "public_calldata": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000000000000000000000000000007",
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  ],
+  "hardfork": "cancun",
+  "gas_limit": 3000000,
+  "fuzz_vectors": 12,
+  "min_gain_bps": 10,
+  "max_bytecode_bytes": 24576,
+  "publisher": "GasGolf reference suite",
+  "license": "MIT"
+}
