@@ -5,7 +5,8 @@
 
 import { createEVM } from '@ethereumjs/evm'
 import { Common, Hardfork, Mainnet } from '@ethereumjs/common'
-import { bytesToHex, hexToBytes } from '@ethereumjs/util'
+import { SimpleStateManager } from '@ethereumjs/statemanager'
+import { Account, Address, bytesToHex, hexToBytes } from '@ethereumjs/util'
 
 const FORKS = {
   shanghai: Hardfork.Shanghai,
@@ -34,7 +35,11 @@ async function runCase(item) {
   const hardfork = FORKS[forkName]
   if (!hardfork) throw new Error(`unsupported hardfork: ${forkName}`)
   const common = new Common({ chain: Mainnet, hardfork })
-  const evm = await createEVM({ common })
+  const stateManager = new SimpleStateManager({ common })
+  // runCode defaults to the zero address as the execution context. Pre-create
+  // that account so SSTORE/SLOAD work on contracts that use persistent storage.
+  await stateManager.putAccount(new Address(new Uint8Array(20)), new Account())
+  const evm = await createEVM({ common, stateManager })
   const gasLimit = BigInt(item.gas_limit ?? '3000000')
   const result = await evm.runCode({
     code: hexToBytes(normalizeHex(item.code)),
