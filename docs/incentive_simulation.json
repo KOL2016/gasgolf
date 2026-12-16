@@ -1,0 +1,123 @@
+{
+  "bounty_split_60_25_15": {
+    "one_winner": {
+      "alice": 1000.0
+    },
+    "pool": 1000.0,
+    "three_winners": {
+      "alice": 600.0,
+      "bob": 250.0,
+      "carol": 150.0
+    },
+    "two_winners": {
+      "alice": 705.8823529411765,
+      "bob": 294.11764705882354
+    }
+  },
+  "collusion_distinct_candidates": {
+    "colluder_coalition_share": 0.789646,
+    "residual_risk": "Per-hotkey 35% cap limits each identity, not a coalition with distinct candidates; stake bonds, slashing, or identity/reputation layers are required to bound coalition share.",
+    "scores": {
+      "colluder1": 600,
+      "colluder2": 500,
+      "colluder3": 400,
+      "honest1": 300,
+      "honest2": 200,
+      "honest3": 100
+    },
+    "weights": {
+      "colluder1": 0.342571,
+      "colluder2": 0.260603,
+      "colluder3": 0.186472,
+      "honest1": 0.121117,
+      "honest2": 0.065928,
+      "honest3": 0.023309
+    }
+  },
+  "parameters": {
+    "bounty_shares": [
+      0.6,
+      0.25,
+      0.15
+    ],
+    "gamma": 1.5,
+    "max_share": 0.35
+  },
+  "schema": "gasgolf-incentive-simulation-v1",
+  "sybil_duplicate_candidate": {
+    "dedup_sybil_coalition_share": 0.359032,
+    "dedup_weights": {
+      "honest1": 0.332437,
+      "honest2": 0.194696,
+      "honest3": 0.084101,
+      "honest4": 0.029734,
+      "sybil1": 0.071806,
+      "sybil2": 0.071806,
+      "sybil3": 0.071806,
+      "sybil4": 0.071806,
+      "sybil5": 0.071806
+    },
+    "effective_scores_after_dedup": {
+      "honest1": 500.0,
+      "honest2": 350.0,
+      "honest3": 200.0,
+      "honest4": 100.0,
+      "sybil1": 180.0,
+      "sybil2": 180.0,
+      "sybil3": 180.0,
+      "sybil4": 180.0,
+      "sybil5": 180.0
+    },
+    "naive_sybil_coalition_share": 0.862308,
+    "naive_weights": {
+      "honest1": 0.071414,
+      "honest2": 0.041824,
+      "honest3": 0.018066,
+      "honest4": 0.006387,
+      "sybil1": 0.172462,
+      "sybil2": 0.172462,
+      "sybil3": 0.172462,
+      "sybil4": 0.172462,
+      "sybil5": 0.172462
+    }
+  },
+  "ten_miner_distribution": {
+    "cap_binding": true,
+    "capped_weights": {
+      "miner01": 0.35,
+      "miner02": 0.211574,
+      "miner03": 0.15139,
+      "miner04": 0.098331,
+      "miner05": 0.074803,
+      "miner06": 0.053524,
+      "miner07": 0.034765,
+      "miner08": 0.018924,
+      "miner09": 0.006691
+    },
+    "max_weight": 0.35,
+    "scores": {
+      "miner01": 1000,
+      "miner02": 500,
+      "miner03": 400,
+      "miner04": 300,
+      "miner05": 250,
+      "miner06": 200,
+      "miner07": 150,
+      "miner08": 100,
+      "miner09": 50,
+      "miner10": 0
+    },
+    "sum_weights": 1.0,
+    "uncapped_shares": {
+      "miner01": 0.479342,
+      "miner02": 0.169473,
+      "miner03": 0.121265,
+      "miner04": 0.078764,
+      "miner05": 0.059918,
+      "miner06": 0.042874,
+      "miner07": 0.027847,
+      "miner08": 0.015158,
+      "miner09": 0.005359
+    }
+  }
+}

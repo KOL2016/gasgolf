@@ -1,27 +1,56 @@
-# Track 1 Judging Map
+# GasGolf — Track 1 Judge One-Pager
 
-Scoring weights are from the 2026 Bittensor Global Hackathon Track 1 rules.
+**One-line pitch.** GasGolf is a Bittensor subnet that turns EVM runtime-bytecode gas optimization into a verifiable market: validators publish real tasks, miners submit equivalent lower-gas bytecode, and an EVM differential evaluator scores each submission with deterministic attestations.
 
-| Criterion | Weight | Evidence in this repository | Demo proof |
-| --- | ---: | --- | --- |
-| Market relevance & commercial potential | 15% | EVM gas optimization is a recurring rollup/dApp cost; GTM targets audit firms, L2s, and DeFi protocols; free audit funnel and paid bounty pools | `docs/gtm.md`, `README.md` |
-| Incentive mechanism design | 30% | Gas-savings score in basis points; strict semantic gate; power-law weight curve; 35% cap; 60/25/15 bounty split; attack table | `docs/economics.md`, `gasgolf/scoring.py`, `tests/test_scoring.py` |
-| Bittensor fit | 10% | Native validator/miner roles; Dendrite/Axon/Synapse protocol; metagraph discovery; `set_weights`; testnet NetUID 720 | `gasgolf/protocol.py`, `gasgolf/neurons/`, `docs/testnet.md` |
-| Technical execution | 25% | Working evaluator on EthereumJS EVM; seed-derived fuzzing; deterministic attestations; CLI; passing test suite; local demo artifact | `docs/demo_evaluation.json`, `tests/`, `benchmark/evm_harness.mjs` |
-| Scalability & economic sustainability | 10% | Batch EVM harness; normalized scoring; treasury fee and enterprise subscription design; emission-independent demand layer | `docs/architecture.md`, `docs/economics.md` |
-| GTM strategy | 10% | Concrete beachhead, 90-day milestone table, pricing, distribution channels, moats | `docs/gtm.md` |
+**Links.** Canonical repository: https://github.com/KOL2016/gasgolf · HackQuest project: https://www.hackquest.io/zh-cn/projects/GasGolf-qYx0xw · Testnet NetUID: **720** (`wss://test.finney.opentensor.ai:443`).
 
-## Verification checklist
+## Track 1 scoring map
 
-- Public GitHub repository with README, install steps, runnable PoC, and demo instructions.
-- Local demo reproducible with `python scripts/run_local_demo.py`.
-- Tests reproducible with `python -m pytest -q`.
-- Testnet NetUID 720 documented with chain query evidence.
-- Prior work disclosed in `DISCLOSURE.md`.
-- Demo video/script described in `docs/demo_script.md`.
+| Criterion | Weight | Evidence and proof |
+| --- | ---: | --- |
+| Market relevance & commercial potential | 15% | Gas is a recurring cost for L2s, DeFi, MEV, and audit firms. Wedge: free reproducible audit report → paid bounty pool → private task room / CI. See `docs/gtm.md`. |
+| Incentive mechanism design | 30% | Basis-point gas score; strict semantic gate; `score^1.5` weight curve; 35% single-miner cap; 60/25/15 bounty split; duplicate-candidate Sybil dedupe. Simulation: 10-miner cap binds at 35%; five-hotkey copy-Sybil drops from 86.23% to 35.90%. Code: `gasgolf/scoring.py`, `scripts/simulate_incentives.py`, `docs/economics.md`, `docs/incentive_simulation.json`. |
+| Suitability for Bittensor | 10% | Native validator/miner roles, Synapse protocol, metagraph discovery, axon serving, `set_weights`; testnet NetUID 720 registered with six hotkeys. See `gasgolf/protocol.py`, `gasgolf/neurons/`, `docs/testnet.md`. |
+| Technical execution | 25% | 26 passing tests. EVM differential evaluator on EthereumJS Cancun with storage support, block-hash-derived holdout fuzzing, EIP-170 size guard, deterministic attestations, CLI. 10 benchmark tasks: 4 microbenchmarks plus 6 compiled Solidity contracts (ERC-20, proxy, vault, router, fee splitter). Demo: `docs/demo_evaluation.json`, `docs/benchmark-suite.md`. |
+| Scalability & economic sustainability | 10% | Batch Node harness, normalized scoring, treasury fee (initial 2%), paid task pools, enterprise subscriptions. See `docs/architecture.md`, `docs/economics.md`. |
+| Go-to-market strategy | 10% | Concrete beachhead, funnel, channels, 90-day milestones, pricing, and moats. See `docs/gtm.md`. |
 
-## Known gaps
+## Verified numbers (2026-12-16)
 
-- Public validator/miner endpoints are not yet provisioned; testnet registration is complete and neuron code is ready to run on registered hosts.
-- On-chain subnet identity still contains the historical repository URL and requires owner wallet access to update.
-- Reference optimizer is intentionally small; stronger miners can plug into the same protocol.
+- `python -m pytest -q`: **26 passed**.
+- 10 tasks evaluated; negative control scores **0** for semantic mismatch.
+- Real Solidity tasks and reference-miner savings:
+
+| Task | Baseline gas | Candidate gas | Saved | Score |
+| --- | ---: | ---: | ---: | ---: |
+| `erc20-balanceof-v1` | 14,630 | 14,552 | 0.53% | 53 bps |
+| `erc20-transfer-v1` | 55,748 | 55,593 | 0.27% | 27 bps |
+| `proxy-delegatecall-v1` | 42,927 | 42,819 | 0.25% | 25 bps |
+| `vault-preview-deposit-v1` | 82,398 | 82,300 | 0.11% | 11 bps |
+| `router-get-amount-out-v1` | 12,846 | 12,642 | 1.58% | 158 bps |
+| `fee-splitter-v1` | 11,776 | 11,594 | 1.54% | 154 bps |
+
+- 10-miner simulation: top miner uncapped share 47.93% → capped 35.00%; weights sum to 1.0.
+- Sybil simulation: five hotkeys copying one 900-bps candidate: 86.23% naive coalition weight → 35.90% after deduplication.
+- Collusion simulation (three distinct candidates 600/500/400 vs 300/200/100): colluder coalition 78.96%; documented residual risk requiring stake/slashing or reputation layers.
+
+## Honest gaps and limitations
+
+- **Live testnet loop not yet run:** no Bittensor coldkey/hotkey wallet was present on local or cloud hosts, and all six registered NetUID 720 hotkeys report `Axons = None`. The `--once` miner→validator→evaluate→set_weights transaction and on-chain weight update remain unverified.
+- **On-chain identity URL:** still points to historical `https://github.com/AceVikings/gasgolf`; refresh needs the subnet owner coldkey.
+- **Optimizer scope:** reference miner is a small peephole optimizer (PUSH0 + jump-target relocation); stronger miners can replace it through the same protocol.
+- **Incentive residual risk:** per-hotkey cap does not bound a coalition of distinct submissions; duplicate-candidate dedupe only handles exact copies.
+- Gas numbers are deterministic EVM execution costs for the listed hardfork and calldata, not live mainnet transaction traces.
+
+## Reproduce
+
+```bash
+python -m pip install -r requirements.txt
+npm install
+node scripts/build_real_tasks.mjs
+python scripts/run_local_demo.py --out docs/demo_evaluation.json
+python scripts/simulate_incentives.py
+python -m pytest -q
+```
+
+Prior-work disclosure: `DISCLOSURE.md`. Workflow evidence: `docs/demo_script.md`, `docs/demo_video.mp4`.

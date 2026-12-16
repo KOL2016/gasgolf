@@ -24,6 +24,13 @@ Bittensor Global Hackathon 2026 testnet entry
 
 The on-chain identity still carries the previous repository URL. The canonical repository after migration is `https://github.com/KOL2016/gasgolf`. Updating the on-chain URL requires the subnet owner wallet, which was not available in the build environment.
 
+## Latest read-only chain state (2026-12-16)
+
+- `SubnetworkN = 6`, `Tempo = 360`, `Burn = 500000` RAO (0.0005 TAO).
+- Subnet owner: `5G6cSQ68QuxMpvArW63eeMrg2FgC9TiHtf53QcqEN3jNpDdw`; owner hotkey: `5D7EoEMYzLtRLDR9CNhaHh1YmanvQZwN4HBgQeR65yoawBoi`.
+- Six hotkeys are registered (UIDs 0-5), but every `Axons` lookup for those hotkeys returned `None`. No public miner/validator Axon endpoint is advertised on the testnet.
+- A live `--once` miner→validator→evaluate→set_weights round was **not** executed: the local Windows host and cloud build host had no Bittensor coldkey/hotkey wallet files, `bittensor` was not installed on the local host, and the six registered hotkeys have no advertised endpoints. This is recorded as an unresolved blocker rather than simulated as a live run.
+
 ## SDK query script
 
 `scripts/query_testnet.py` performs a read-only check with Bittensor 10.5:
