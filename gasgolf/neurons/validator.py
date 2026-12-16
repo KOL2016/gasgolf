@@ -19,7 +19,7 @@ from typing import Any
 from gasgolf.evaluator import evaluate_submission
 from gasgolf.fuzz import derive_eval_seed
 from gasgolf.protocol import GasGolfSynapse, require_bittensor
-from gasgolf.scoring import normalized_weights
+from gasgolf.scoring import effective_submission_scores, normalized_weights
 from gasgolf.tasks import load_tasks
 
 logger = logging.getLogger("gasgolf.validator")
@@ -107,7 +107,7 @@ class GasGolfValidator:
             logger.warning("no peer neurons found on netuid %s", self.netuid)
             return {}
         axons = [metagraph.axons[uid] for uid in peer_uids]
-        totals: dict[str, float] = {hotkeys[uid]: 0.0 for uid in peer_uids}
+        submissions: list[dict[str, Any]] = []
         for task in self.tasks.values():
             seed = derive_eval_seed(task["task_id"], block_hash)
             request = GasGolfSynapse(
@@ -125,8 +125,16 @@ class GasGolfValidator:
                     continue
                 result = evaluate_submission(task, candidate, seed)
                 if result["valid"]:
-                    totals[hotkeys[uid]] += float(result["score_bps"]) / 100.0
-        return totals
+                    submissions.append(
+                        {
+                            "hotkey": hotkeys[uid],
+                            "task_id": task["task_id"],
+                            "candidate_hash": result["candidate_hash"],
+                            "score_bps": result["score_bps"],
+                        }
+                    )
+        effective = effective_submission_scores(submissions)
+        return {hotkey: score_bps / 100.0 for hotkey, score_bps in effective.items()}
 
     async def score_and_set_weights(self) -> None:
         scores = await self.score_round()
