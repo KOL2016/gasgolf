@@ -64,7 +64,7 @@ python scripts/run_local_demo.py
 python -m pytest -q
 ```
 
-`scripts/run_local_demo.py` executes the full evaluate → score → attestation path without a wallet or network connection. Verified output on 2026-12-16 (seed `0xab...ab`):
+`scripts/run_local_demo.py` executes the full evaluate → score → attestation path without a wallet or network connection. Verified output on 2026-12-16 (seed `0xab...ab`) across 10 tasks:
 
 | Task | Baseline gas | Candidate gas | Saved | Score (bps) | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -72,9 +72,15 @@ python -m pytest -q
 | `double-v1` | 464 | 384 | 17.24% | 1724 | ok |
 | `dup-pop-v1` | 416 | 288 | 30.76% | 3076 | ok |
 | `square-v1` | 1344 | 416 | 69.04% | 6904 | ok |
+| `erc20-balanceof-v1` | 14630 | 14552 | 0.53% | 53 | ok |
+| `erc20-transfer-v1` | 55748 | 55593 | 0.27% | 27 | ok |
+| `proxy-delegatecall-v1` | 42927 | 42819 | 0.25% | 25 | ok |
+| `vault-preview-deposit-v1` | 82398 | 82300 | 0.11% | 11 | ok |
+| `router-get-amount-out-v1` | 12846 | 12642 | 1.58% | 158 | ok |
+| `fee-splitter-v1` | 11776 | 11594 | 1.54% | 154 | ok |
 | negative control | 432 | 288 | — | 0 | semantic mismatch |
 
-The negative control returns a constant instead of the input value. It uses less gas but receives **zero**, demonstrating that semantic equivalence gates the reward. Full machine-readable evidence is in [docs/demo_evaluation.json](docs/demo_evaluation.json).
+The negative control returns a constant instead of the input value. It uses less gas but receives **zero**, demonstrating that semantic equivalence gates the reward. Six tasks are compiled from representative Solidity contracts (`contracts/`) with `solc 0.8.30`; see [docs/benchmark-suite.md](docs/benchmark-suite.md). Full machine-readable evidence is in [docs/demo_evaluation.json](docs/demo_evaluation.json).
 
 Single-task CLI:
 
@@ -85,7 +91,7 @@ python -m gasgolf.neurons.miner --local-task tasks/add_zero.json
 
 ## Bittensor testnet
 
-GasGolf is registered on the Bittensor testnet at **NetUID 720**. A read-only chain query on 2026-12-16 returned the subnet identity containing `GasGolf`, `https://github.com/AceVikings/gasgolf`, and `Bittensor Global Hackathon 2026 testnet entry`. The canonical source moved to this repository; on-chain identity refresh requires the owner wallet. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
+GasGolf is registered on the Bittensor testnet at **NetUID 720** (`SubnetworkN=6`, `Tempo=360`, `Burn=500000` RAO). A read-only chain query on 2026-12-16 returned the subnet identity containing `GasGolf`, `https://github.com/AceVikings/gasgolf`, and `Bittensor Global Hackathon 2026 testnet entry`, and showed that all six registered hotkeys currently have `Axons = None` (no public miner/validator endpoint advertised). The canonical source moved to this repository; on-chain identity refresh and the live `--once` miner→validator→set_weights cycle require the owner coldkey/registered hotkey, which were not present in the build environment. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
 
 Neuron startup on a registered host:
 
@@ -101,8 +107,8 @@ gasgolf-validator --network test --netuid 720 --wallet <wallet> --hotkey <hotkey
 
 ## Economics and incentive design
 
-- **Miner weights:** score is gas saved in basis points; weights follow `score^1.5` with a 35% per-miner cap so the subnet does not collapse into winner-take-all.
-- **Bounty split:** top three valid submissions split a task pool 60% / 25% / 15% (`bounty_split`).
+- **Miner weights:** score is gas saved in basis points; weights follow `score^1.5` with a 35% per-miner cap so the subnet does not collapse into winner-take-all. Identical candidates submitted by multiple hotkeys share one score unit, cutting a five-hotkey copy-Sybil coalition from 86.23% to 35.90% in the reproducible simulation (`scripts/simulate_incentives.py`, `docs/incentive_simulation.json`).
+- **Bounty split:** top three valid submissions split a task pool 60% / 25% / 15% (`bounty_split`); fewer winners renormalize over available shares.
 - **Validator role:** validators are paid by Bittensor staking/emission mechanics for honest evaluation and weight setting; attestations make evaluation replayable.
 - **Demand side:** rollups, bridges, and dApps post bytecode optimization bounties; GasGolf routes paid work to miners and anchors scoring on-chain.
 
@@ -129,18 +135,20 @@ gasgolf/
 │   ├── evaluator.py / optimizer.py / scoring.py / protocol.py / cli.py
 │   └── neurons/validator.py, miner.py
 ├── benchmark/evm_harness.mjs, smoke_input.json
-├── tasks/*.json
-├── scripts/run_local_demo.py, query_testnet.py
+├── contracts/ (5 Solidity sources for 6 real-bytecode tasks)
+├── tasks/*.json (4 microbenchmarks + 6 Solidity tasks)
+├── scripts/run_local_demo.py, query_testnet.py, build_real_tasks.mjs, simulate_incentives.py
 ├── tests/
-├── docs/
+├── docs/ (benchmark-suite.md, incentive_simulation.json, judge-rubric.md, ...)
 └── .github/workflows/ci.yml
 ```
 
 ## Status and limitations
 
-- Reference evaluator, optimizer, scoring, protocol, and CLI are implemented and covered by 18 passing tests.
-- Testnet NetUID 720 is registered; public validator/miner endpoints and on-chain metadata update depend on wallet and host provisioning.
-- The reference miner is intentionally a small peephole optimizer. The protocol accepts stronger search/SMT/LLM miners as long as the candidate passes differential execution.
+- Reference evaluator, optimizer, scoring, protocol, and CLI are implemented and covered by 26 passing tests; the task suite has 10 tasks, including 6 compiled Solidity contracts.
+- Testnet NetUID 720 is registered with 6 hotkeys, but all six report `Axons = None`; public validator/miner endpoints, the live `--once` loop, and on-chain metadata update depend on wallet and host provisioning.
+- The reference miner is intentionally a small peephole optimizer with PUSH0 conversion and jump-target relocation. It saves 11-158 bps on the six Solidity tasks; stronger search/SMT/LLM miners can replace it through the same protocol.
+- Duplicate-candidate Sybil copies are penalized by `effective_submission_scores`; coalition attacks using distinct high-scoring candidates remain a documented residual risk (simulated at 78.96% coalition share) requiring future stake/slashing or reputation layers.
 - Gas measurements are deterministic EVM execution costs for the stated hardfork and calldata, not live mainnet transaction traces.
 
 ## License

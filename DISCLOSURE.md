@@ -19,11 +19,12 @@ This file discloses prior work as required by the 2026 Bittensor Global Hackatho
 
 The repository at `https://github.com/KOL2016/gasgolf` is the canonical public source for the hackathon submission. The reference implementation in this repository was assembled and verified locally on 2026-12-16:
 
-- Python task loader, deterministic holdout fuzzing, EthereumJS EVM harness, differential evaluator, bytecode optimizer, scoring/bounty engine, and Bittensor 10.5 protocol/neuron modules.
-- Four example tasks and a local end-to-end demo producing `docs/demo_evaluation.json`.
-- 18 passing tests covering optimizer behavior, fuzzing, evaluator validity and negative controls, scoring caps, and bounty splits.
+- Python task loader, deterministic holdout fuzzing, EthereumJS EVM harness (including persistent storage support for real Solidity bytecode), differential evaluator, jump-target-aware bytecode optimizer, scoring/bounty engine with duplicate-candidate Sybil deduplication, and Bittensor 10.5 protocol/neuron modules.
+- Ten benchmark tasks: four hand-assembled microbenchmarks plus six tasks compiled from five Solidity source contracts (`contracts/MiniERC20.sol`, `UpgradeProxy.sol`, `MiniVault.sol`, `MiniRouter.sol`, `FeeSplitter.sol`).
+- Local end-to-end demo producing `docs/demo_evaluation.json`, and incentive simulations producing `docs/incentive_simulation.json` (10-miner weights, 35% cap, 60/25/15 split, copy-Sybil and collusion scenarios).
+- 26 passing tests covering optimizer behavior and jump relocation, fuzzing, evaluator validity and negative controls, scoring caps, duplicate-candidate deduplication, and bounty splits.
 
-No claim is made that live public validator/miner endpoints were running during local verification. The testnet subnet registration pre-dates this repository migration; the evaluator and neuron implementation are new reference code for this submission.
+No claim is made that live public validator/miner endpoints were running during local verification, or that the NetUID 720 `--once` miner→validator→set_weights cycle was executed: the environment had no Bittensor coldkey/hotkey wallet, and all six registered testnet hotkeys currently report no Axon endpoint. The testnet subnet registration pre-dates this repository migration; the evaluator and neuron implementation are new reference code for this submission.
 
 ## Canonical repository after migration
 
