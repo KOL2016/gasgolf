@@ -28,15 +28,15 @@ PANEL = (13, 29, 23)
 PANEL_EDGE = (33, 64, 49)
 WHITE = (255, 255, 255)
 
-FONT_DIR = Path(r"C:\Windows\Fonts")
+FONT_DIR = Path(r"C:\Windows\Fonts") if Path(r"C:\Windows\Fonts").exists() else Path("/usr/share/fonts/truetype/liberation")
 
 
 def font(name: str, size: int) -> ImageFont.FreeTypeFont:
     candidates = {
-        "bold": ["segoeuib.ttf", "seguisb.ttf", "arialbd.ttf"],
-        "regular": ["segoeui.ttf", "arial.ttf"],
-        "mono": ["consola.ttf", "cour.ttf"],
-        "monobold": ["consolab.ttf", "courbd.ttf"],
+        "bold": ["segoeuib.ttf", "seguisb.ttf", "arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf"],
+        "regular": ["segoeui.ttf", "arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"],
+        "mono": ["consola.ttf", "cour.ttf", "LiberationMono-Regular.ttf", "DejaVuSansMono.ttf"],
+        "monobold": ["consolab.ttf", "courbd.ttf", "LiberationMono-Bold.ttf", "DejaVuSansMono-Bold.ttf"],
     }
     for candidate in candidates[name]:
         path = FONT_DIR / candidate
@@ -50,7 +50,7 @@ F_SUB = font("regular", 25)
 F_BODY = font("regular", 25)
 F_SMALL = font("regular", 20)
 F_TINY = font("regular", 16)
-F_MONO = font("mono", 20)
+F_MONO = font("mono", 19)
 F_MONOB = font("monobold", 20)
 F_NUM = font("bold", 78)
 
@@ -82,7 +82,7 @@ def brand(img: Image.Image) -> None:
     draw.text((1226, 44), "Track 1 · Build a Subnet", font=F_SMALL, fill=MUTED, anchor="ra")
     draw.line((58, 98, 1222, 98), fill=(34, 61, 48), width=1)
     draw.text((58, 682), "github.com/KOL2016/gasgolf", font=F_SMALL, fill=MUTED)
-    draw.text((1222, 682), "GasGolf demo · 2026-12-16", font=F_SMALL, fill=MUTED, anchor="ra")
+    draw.text((1222, 682), "GasGolf demo · 2026-12-23", font=F_SMALL, fill=MUTED, anchor="ra")
 
 
 def title(draw: ImageDraw.ImageDraw, text: str, y: int = 126) -> None:
@@ -157,7 +157,7 @@ def cover() -> Image.Image:
     d.line((62, 254, 338, 254), fill=GREEN, width=5)
     d.text((60, 282), "Verifiable EVM gas-optimization", font=font("regular", 35), fill=INK)
     d.text((60, 326), "bounty subnet on Bittensor", font=font("regular", 35), fill=INK)
-    chips = ["NETUID 720", "6 NEURONS", "TEMPO 360", "BURN 0.0005 TAO"]
+    chips = ["NETUID 758", "3 NEURONS", "TEMPO 360", "BURN 0.51 TAO"]
     cx = 60
     for chip in chips:
         tw = d.textbbox((0, 0), chip, font=F_SMALL)[2]
@@ -221,7 +221,7 @@ def slide_local_demo() -> Image.Image:
 
 def slide_attestation() -> Image.Image:
     img = bg(); d = ImageDraw.Draw(img); brand(img); title(d, "Deterministic attestations")
-    cmd = "$ python -m gasgolf.cli evaluate --task tasks/square.json --optimize"
+    cmd = "$ gasgolf-eval evaluate --task tasks/square.json --optimize"
     lines = [
         cmd,
         '  "task_id": "square-v1",',
@@ -231,15 +231,15 @@ def slide_attestation() -> Image.Image:
         '  "attestation": "0x17250db4565847183a21821369f01a16..."',
     ]
     terminal(d, 60, 205, 760, 292, lines)
-    panel(d, (850, 205, 1220, 497), 18)
-    d.text((880, 230), "18 / 18", font=F_NUM, fill=GREEN)
+    panel(d, (850, 205, 1220, 540), 18)
+    d.text((880, 230), "26 / 26", font=F_NUM, fill=GREEN)
     d.text((882, 320), "tests passing", font=F_SUB, fill=INK)
     d.line((880, 366, 1190, 366), fill=PANEL_EDGE, width=1)
     d.text((882, 388), "Reproducible by anyone", font=F_BOLD, fill=INK)
     for i, line in enumerate(["No miner trust required", "Public + holdout calldata", "Machine-readable receipts"]):
-        d.text((882, 428 + i * 34), "• " + line, font=F_SMALL, fill=MUTED)
-    d.text((60, 526), "Every score ships with task hash, candidate hash, evaluation seed and attestation.", font=F_BODY, fill=MUTED)
-    d.text((60, 572), "The verdict can be replayed. No validator reputation or shadowy benchmark needed.", font=F_BODY, fill=INK)
+        d.text((882, 420 + i * 32), "• " + line, font=F_SMALL, fill=MUTED)
+    d.text((60, 575), "Every score ships with task hash, candidate hash, evaluation seed and attestation.", font=F_BODY, fill=MUTED)
+    d.text((60, 625), "The verdict can be replayed. No validator reputation or shadowy benchmark needed.", font=F_BODY, fill=INK)
     return img
 
 
@@ -269,14 +269,14 @@ def slide_testnet() -> Image.Image:
     img = bg(); d = ImageDraw.Draw(img); brand(img); title(d, "Live on Bittensor testnet")
     panel(d, (60, 205, 540, 512), 20)
     d.text((88, 224), "Testnet NetUID", font=F_SUB, fill=MUTED)
-    d.text((86, 275), "720", font=font("bold", 150), fill=GREEN)
-    d.text((90, 453), "Registered subnet · recorded 2026-12-16", font=F_SMALL, fill=INK)
+    d.text((86, 275), "758", font=font("bold", 150), fill=GREEN)
+    d.text((90, 448), "3 neurons · tempo 360 · burn 0.51 TAO", font=F_SMALL, fill=INK)
+    d.text((90, 476), "live loop · 2026-12-23", font=F_SMALL, fill=MUTED)
     facts = [
-        ("Network", "Bittensor testnet (finney)"),
-        ("RPC", "wss://test.finney.opentensor.ai:443"),
-        ("Identity", "GasGolf — Bittensor Global Hackathon 2026 testnet entry"),
-        ("Recorded state", "6 registered neurons · tempo 360 · burn 0.0005 TAO"),
-        ("Repository", "https://github.com/KOL2016/gasgolf"),
+        ("Network", "Bittensor testnet · wss://test.finney.opentensor.ai:443"),
+        ("Identity", "KOL2016 · github.com/KOL2016/gasgolf"),
+        ("Live loop", "miner→validator→evaluate→commit-reveal set_weights"),
+        ("Weights", "Weights[758][0]=[(1,65535),(2,65535)]"),
     ]
     yy = 215
     for k, v in facts:
@@ -287,8 +287,8 @@ def slide_testnet() -> Image.Image:
             d.text((590, yy), line, font=F_BODY, fill=INK)
             yy += 33
         yy += 13
-    d.text((60, 568), "Reference validator and miner neurons are included in the repository.", font=F_BODY, fill=MUTED)
-    d.text((60, 614), "Every evaluation is replayable on top of Bittensor's incentive layer.", font=F_BODY, fill=INK)
+    d.text((60, 590), "Reference validator and miner neurons are included in the repository.", font=F_BODY, fill=MUTED)
+    d.text((60, 630), "Every evaluation is replayable on top of Bittensor's incentive layer.", font=F_BODY, fill=INK)
     return img
 
 
@@ -338,7 +338,7 @@ def slide_close() -> Image.Image:
     d.text((640, 386), "Verifiable EVM gas-optimization bounty subnet", font=font("regular", 31), fill=MUTED, anchor="ma")
     d.text((640, 430), "native to Bittensor", font=font("regular", 31), fill=GREEN, anchor="ma")
     d.text((640, 532), "https://github.com/KOL2016/gasgolf", font=font("bold", 30), fill=INK, anchor="ma")
-    d.text((640, 585), "Testnet NetUID 720  ·  Track 1: Build a Subnet", font=F_SUB, fill=MUTED, anchor="ma")
+    d.text((640, 585), "Testnet NetUID 758  ·  Track 1: Build a Subnet", font=F_SUB, fill=MUTED, anchor="ma")
     return img
 
 
@@ -364,6 +364,8 @@ def render() -> Path:
             path = tmpdir / f"slide_{i:02d}.png"
             img.save(path)
             manifest.append(f"file '{path.as_posix()}'\nduration {duration}\n")
+        # concat demuxer needs the last image repeated once so its duration is kept
+        manifest.append(f"file '{(tmpdir / f'slide_{len(slides):02d}.png').as_posix()}'\n")
         manifest_path = tmpdir / "slides.txt"
         manifest_path.write_text("".join(manifest), encoding="utf-8")
         OUT.parent.mkdir(parents=True, exist_ok=True)

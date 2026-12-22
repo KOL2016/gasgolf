@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gasgolf"
 version = "0.1.0"
-description = "Verifiable EVM gas-optimization bounty subnet on Bittensor testnet (NetUID 720)."
+description = "Verifiable EVM gas-optimization bounty subnet on Bittensor testnet (NetUID 758)."
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
 license = { text = "MIT" }

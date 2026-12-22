@@ -5,10 +5,10 @@
 GasGolf turns EIP-170 runtime bytecode optimization into a competitive, falsifiable market. Validators publish real optimization tasks, miners submit smaller/faster equivalent bytecode, and an EVM-backed evaluator reproduces every claim on public inputs plus unpredictable holdout calldata.
 
 - **Track:** 2026 Bittensor Global Hackathon — Track 1 (Build a Subnet)
-- **Testnet NetUID:** `720` on Bittensor testnet (`test.finney.opentensor.ai`)
+- **Testnet NetUID:** `758` on Bittensor testnet (`test.finney.opentensor.ai`)
 - **Canonical repository:** https://github.com/KOL2016/gasgolf
-- **HackQuest project:** https://www.hackquest.io/zh-cn/projects/GasGolf-qYx0xw
-- **Demo video (60s):** [docs/demo_video.mp4](docs/demo_video.mp4)
+- **HackQuest project:** https://www.hackquest.io/zh-cn/projects/GasGolf
+- **Demo video (58s):** [docs/demo_video.mp4](docs/demo_video.mp4)
 - **Reference code:** Python 3.11+ orchestrator and Bittensor 10.5 neurons; Node.js + `@ethereumjs/evm` execution harness.
 
 > **Disclosure:** GasGolf is an existing hackathon entry migrated from the previous repository path. See [DISCLOSURE.md](DISCLOSURE.md) for prior work, testnet registration, and what was rebuilt for this repository.
@@ -91,16 +91,16 @@ python -m gasgolf.neurons.miner --local-task tasks/add_zero.json
 
 ## Bittensor testnet
 
-GasGolf is registered on the Bittensor testnet at **NetUID 720** (`SubnetworkN=6`, `Tempo=360`, `Burn=500000` RAO). A read-only chain query on 2026-12-16 returned the subnet identity containing `GasGolf`, `https://github.com/AceVikings/gasgolf`, and `Bittensor Global Hackathon 2026 testnet entry`, and showed that all six registered hotkeys currently have `Axons = None` (no public miner/validator endpoint advertised). The canonical source moved to this repository; on-chain identity refresh and the live `--once` miner→validator→set_weights cycle require the owner coldkey/registered hotkey, which were not present in the build environment. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
+GasGolf is live on the Bittensor testnet at **NetUID 758** (`SubnetworkN=3`, `Tempo=360`, owner coldkey `5GQnJnfXDWuQ9HWTLBg1Qz96oFtWUXNKFHZbqCTzs8Jhve8E`). On 2026-12-22/23 the validator (UID 0) and two miners (UID 1-2) completed a real `miner→validator→evaluate→commit-reveal set_weights` loop: `Weights[758][0] = [(1, 65535), (2, 65535)]`, commit blocks 8717624/8717625. Public Axons: `9.136.236.200:8093` (UID 1) and `9.136.236.200:8092` (UID 2). The on-chain identity points to `KOL2016` and `https://github.com/KOL2016/gasgolf`. NetUID 720 is the prior registration whose owner coldkey was unavailable; all current submission evidence is on NetUID 758. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
 
 Neuron startup on a registered host:
 
 ```bash
-# miner (hotkey must already be registered on netuid 720)
-gasgolf-miner --network test --netuid 720 --wallet <wallet> --hotkey <hotkey> --port 8092
+# miner (hotkey must already be registered on netuid 758)
+gasgolf-miner --network test --netuid 758 --wallet <wallet> --hotkey <hotkey> --port 8092
 
 # validator
-gasgolf-validator --network test --netuid 720 --wallet <wallet> --hotkey <hotkey> --port 8091 --once
+gasgolf-validator --network test --netuid 758 --wallet <wallet> --hotkey <hotkey> --port 8091 --once
 ```
 
 `--once` runs a single query/evaluate/weight round; omit it for hourly rounds. See [docs/deployment.md](docs/deployment.md).
@@ -146,7 +146,7 @@ gasgolf/
 ## Status and limitations
 
 - Reference evaluator, optimizer, scoring, protocol, and CLI are implemented and covered by 26 passing tests; the task suite has 10 tasks, including 6 compiled Solidity contracts.
-- Testnet NetUID 720 is registered with 6 hotkeys, but all six report `Axons = None`; public validator/miner endpoints, the live `--once` loop, and on-chain metadata update depend on wallet and host provisioning.
+- Bittensor testnet NetUID 758 is live with 3 registered neurons (UID 0 validator; UID 1-2 miners), public Axons, and a completed commit-reveal `set_weights` round (`Weights[758][0]=[(1,65535),(2,65535)]`). Weights are currently equal 50/50; differentiated task-weighted scores are the next step.
 - The reference miner is intentionally a small peephole optimizer with PUSH0 conversion and jump-target relocation. It saves 11-158 bps on the six Solidity tasks; stronger search/SMT/LLM miners can replace it through the same protocol.
 - Duplicate-candidate Sybil copies are penalized by `effective_submission_scores`; coalition attacks using distinct high-scoring candidates remain a documented residual risk (simulated at 78.96% coalition share) requiring future stake/slashing or reputation layers.
 - Gas measurements are deterministic EVM execution costs for the stated hardfork and calldata, not live mainnet transaction traces.

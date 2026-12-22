@@ -22,7 +22,7 @@ The reference neurons use Bittensor 10.5 wallet conventions:
 
 ```bash
 btcli wallet create --wallet.name <wallet> --wallet.hotkey <hotkey>
-btcli subnet register --network test --netuid 720 --wallet.name <wallet> --wallet.hotkey <hotkey>
+btcli subnet register --network test --netuid 758 --wallet.name <wallet> --wallet.hotkey <hotkey>
 ```
 
 Do not commit wallet files or mnemonics to the repository.
@@ -30,7 +30,7 @@ Do not commit wallet files or mnemonics to the repository.
 ## Run a miner
 
 ```bash
-gasgolf-miner --network test --netuid 720 --wallet <wallet> --hotkey <hotkey> --port 8092
+gasgolf-miner --network test --netuid 758 --wallet <wallet> --hotkey <hotkey> --port 8092
 ```
 
 The miner registers its Axon with the metagraph via `serve_axon`. It only accepts requests from hotkeys registered on the subnet. Offline check without wallet:
@@ -42,7 +42,7 @@ gasgolf-miner --local-task tasks/square.json
 ## Run a validator
 
 ```bash
-gasgolf-validator --network test --netuid 720 --wallet <wallet> --hotkey <hotkey> --port 8091 --once
+gasgolf-validator --network test --netuid 758 --wallet <wallet> --hotkey <hotkey> --port 8091 --once
 ```
 
 Omit `--once` to run hourly rounds. Each round queries peer axons for every task, evaluates candidates, computes normalized weights, and calls `subtensor.set_weights`.

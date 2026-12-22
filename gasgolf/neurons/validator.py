@@ -177,7 +177,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--wallet", default="default")
     parser.add_argument("--hotkey", default="default")
     parser.add_argument("--network", default="test")
-    parser.add_argument("--netuid", type=int, default=720)
+    parser.add_argument("--netuid", type=int, default=758)
     parser.add_argument("--port", type=int, default=8091)
     parser.add_argument("--tasks-dir", default="tasks")
     parser.add_argument("--timeout", type=float, default=12.0)

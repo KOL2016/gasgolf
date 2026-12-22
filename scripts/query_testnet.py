@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Bittensor testnet subnet snapshot for GasGolf (NetUID 720)."""
+"""Read-only Bittensor testnet subnet snapshot for GasGolf (NetUID 758)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--network", default="test")
-    parser.add_argument("--netuid", type=int, default=720)
+    parser.add_argument("--netuid", type=int, default=758)
     args = parser.parse_args()
 
     import bittensor as bt
