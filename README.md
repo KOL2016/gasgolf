@@ -91,7 +91,7 @@ python -m gasgolf.neurons.miner --local-task tasks/add_zero.json
 
 ## Bittensor testnet
 
-GasGolf is live on the Bittensor testnet at **NetUID 758** (`SubnetworkN=3`, `Tempo=360`, owner coldkey `5GQnJnfXDWuQ9HWTLBg1Qz96oFtWUXNKFHZbqCTzs8Jhve8E`). On 2026-12-22/23 the validator (UID 0) and two miners (UID 1-2) completed a real `miner→validator→evaluate→commit-reveal set_weights` loop: `Weights[758][0] = [(1, 65535), (2, 65535)]`, commit blocks 8717624/8717625. Public Axons: `9.136.236.200:8093` (UID 1) and `9.136.236.200:8092` (UID 2). The on-chain identity points to `KOL2016` and `https://github.com/KOL2016/gasgolf`. NetUID 720 is the prior registration whose owner coldkey was unavailable; all current submission evidence is on NetUID 758. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
+GasGolf is live on the Bittensor testnet at **NetUID 758** (`SubnetworkN=3`, `Tempo=360`, owner coldkey `5GQnJnfXDWuQ9HWTLBg1Qz96oFtWUXNKFHZbqCTzs8Jhve8E`). On 2026-12-22/23 the validator (UID 0) and two miners (UID 1-2) completed a real `miner→validator→evaluate→commit-reveal v3 set_weights` loop. The final round scored UID 1 at `1.0` and UID 2 at `0.667`, committed `[0.6, 0.4]` at block `8718017` (`reveal_round=35052753`), and revealed on-chain at block `8718119` as `Weights[758][0] = [(1, 65535), (2, 43690)]` (`60:40`). Public Axons: `9.136.236.200:8093` (UID 1) and `9.136.236.200:8092` (UID 2). The on-chain identity points to `KOL2016` and `https://github.com/KOL2016/gasgolf`. NetUID 720 is the prior registration whose owner coldkey was unavailable; all current submission evidence is on NetUID 758. Evidence and reproduction commands: [docs/testnet.md](docs/testnet.md).
 
 Neuron startup on a registered host:
 
@@ -146,7 +146,7 @@ gasgolf/
 ## Status and limitations
 
 - Reference evaluator, optimizer, scoring, protocol, and CLI are implemented and covered by 26 passing tests; the task suite has 10 tasks, including 6 compiled Solidity contracts.
-- Bittensor testnet NetUID 758 is live with 3 registered neurons (UID 0 validator; UID 1-2 miners), public Axons, and a completed commit-reveal `set_weights` round (`Weights[758][0]=[(1,65535),(2,65535)]`). Weights are currently equal 50/50; differentiated task-weighted scores are the next step.
+- Bittensor testnet NetUID 758 is live with 3 registered neurons (UID 0 validator; UID 1-2 miners), public Axons, and a completed commit-reveal v3 `set_weights` round with differentiated `60:40` weights (`Weights[758][0]=[(1,65535),(2,43690)]`, commit block `8718017`, reveal block `8718119`). The live testnet loop uses a 3-question Solidity keyword synapse to verify miner discovery, Axon transport, evaluation aggregation, and commit-reveal weight setting end to end; the full 10-task EVM bytecode differential evaluator runs offline in the repo.
 - The reference miner is intentionally a small peephole optimizer with PUSH0 conversion and jump-target relocation. It saves 11-158 bps on the six Solidity tasks; stronger search/SMT/LLM miners can replace it through the same protocol.
 - Duplicate-candidate Sybil copies are penalized by `effective_submission_scores`; coalition attacks using distinct high-scoring candidates remain a documented residual risk (simulated at 78.96% coalition share) requiring future stake/slashing or reputation layers.
 - Gas measurements are deterministic EVM execution costs for the stated hardfork and calldata, not live mainnet transaction traces.

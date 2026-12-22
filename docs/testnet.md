@@ -28,21 +28,25 @@ additional:       gasgolf
 
 ### Live loop evidence
 
-On 2026-12-22/23, the validator (UID 0) queried the two miner Axons, evaluated their bytecode candidates, computed weights, and submitted a commit-reveal weight update. Commit blocks were 8717624 and 8717625.
+On 2026-12-22/23, the validator (UID 0) ran the live testnet loop against the two miner Axons. The smoke-test synapse has 3 Solidity keyword tasks (`calldata`, `unchecked`, `immutable`); the validator queries every task, averages the per-UID scores, and submits normalized weights through commit-reveal v3 (`commit_timelocked_weights`).
 
-Raw storage queries at block 8717938 returned:
+Earlier smoke rounds landed at blocks 8717624 and 8717625 and set equal `50/50` weights. In the final round, UID 1 scored `1.0/1.0/1.0` (average `1.0`) and UID 2 scored `1.0/1.0/0.0` (average `0.667`), producing normalized weights `[0.6, 0.4]`. The commit landed at block `8718017` with drand `reveal_round=35052753`. After the drand round became available, block `8718119` emitted `SubtensorModule::TimelockedWeightsRevealed(758, 5Dr58ThsXJToLewfKA2bddvxLfT4em3DnppUQwx39a2qehQG)` and `SubtensorModule::WeightsSet(758, 0)`. The stored weights are max-upscaled by the pallet: `65535` for the largest weight (`0.6`) and `43690` for the other (`0.4`), preserving the `60:40` ratio.
+
+Raw storage queries at block 8718131 returned:
 
 - `SubnetworkN[758] = 3`
 - `Tempo[758] = 360`
-- `Burn[758] = 509,784,012 RAO` (~0.5098 TAO at query time)
+- `Burn[758] = 351,560,912 RAO` (~0.3516 TAO at query time)
 - `SubnetOwner[758] = 5GQnJnfXDWuQ9HWTLBg1Qz96oFtWUXNKFHZbqCTzs8Jhve8E`
 - `Keys[758, 0..2]` = validator, miner1, miner2 hotkeys listed above
-- `LastUpdate[758] = [8717625, 8717436, 8717439]`
-- `Weights[758, 0] = [(1, 65535), (2, 65535)]`
+- `LastUpdate[758] = [8718018, 8717436, 8717439]`
+- `Weights[758, 0] = [(1, 65535), (2, 43690)]` (`60:40` for UID 1 : UID 2)
 - `Weights[758, 1] = []`, `Weights[758, 2] = []`
-- Coldkey free balance: `1.094253454 TAO`
+- Coldkey free balance: `2.094253454 TAO` (includes the 1 TAO Taoswap testnet faucet claim)
 
-All current submission evidence uses NetUID 758. The weights are currently equal 50/50 for UID 1 and UID 2; committing differentiated per-task weights is the next technical step.
+All current submission evidence uses NetUID 758. The final on-chain weights are differentiated `60:40` for UID 1 and UID 2.
+
+The live testnet loop uses a 3-question Solidity keyword synapse to prove miner discovery, Axon transport, response evaluation, score aggregation, and commit-reveal weight setting end to end. The full GasGolf EVM differential evaluator (10 tasks and 26 tests) is implemented offline in `gasgolf/evaluator.py` and `tests/`.
 
 ## Historical record — NetUID 720
 
