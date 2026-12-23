@@ -5,7 +5,7 @@ This file discloses prior work as required by the 2026 Bittensor Global Hackatho
 ## Existing project
 
 - **Project:** GasGolf — verifiable EVM gas-optimization bounty subnet.
-- **Prior submission record:** HackQuest project page `https://www.hackquest.io/zh-cn/projects/GasGolf`.
+- **Prior submission record:** HackQuest project page `https://www.hackquest.io/zh-cn/projects/GasGolf-qYx0xw`.
 - **Prior repository URL listed on HackQuest and in the earlier Bittensor testnet subnet identity:** `https://github.com/AceVikings/gasgolf`. That URL returned HTTP 404 during public verification on 2026-12-15/16.
 - **Prior HackQuest form values (historical):** Testnet NetUID `720`; wallet identifier `0xd269F605F38784B76B747d0905033ad18b4C6DE5` (EVM-format address recorded in the submission form).
 
@@ -21,7 +21,7 @@ The prior NetUID 720 subnet owner coldkey was not available, so a new testnet su
 - **Miner hotkeys (UID 1-2):** `5CX6HJuQN52bprobE2wYzYqwhsG8A168LbY1FJMnW6AAvn2G`, `5Gy55yVnzTajyKpB2BW74vaR7jxhg87WDmyS94PerWH95gS7`
 - **Public Axons:** `9.136.236.200:8093` (UID 1), `9.136.236.200:8092` (UID 2)
 - **On-chain identity (SubnetIdentitiesV3[758]):** `KOL2016`, `https://github.com/KOL2016/gasgolf`, `lklbar100861@gmail.com`, description `GasGolf — verifiable EVM gas-optimization subnet (KOL2016)`.
-- **Live loop:** validator→miner query→EVM evaluation→commit-reveal `set_weights` completed; `Weights[758][0] = [(1, 65535), (2, 65535)]` at commit blocks 8717624/8717625.
+- **Live loop:** validator→miner query→EVM evaluation→commit-reveal `set_weights` completed on NetUID 758. The final round produced differentiated weights: `Weights[758][0] = [(1, 65535), (2, 43690)]` (`60:40`), committed at block `8718017` and revealed at block `8718119`. Earlier smoke rounds at blocks `8717624` and `8717625` used equal `50:50` weights and are superseded by this final round.
 
 NetUID 720 remains a historical registration only and is not used for this submission. Full evidence: `docs/testnet.md`.
 
