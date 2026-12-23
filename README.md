@@ -7,7 +7,7 @@ GasGolf turns EIP-170 runtime bytecode optimization into a competitive, falsifia
 - **Track:** 2026 Bittensor Global Hackathon — Track 1 (Build a Subnet)
 - **Testnet NetUID:** `758` on Bittensor testnet (`test.finney.opentensor.ai`)
 - **Canonical repository:** https://github.com/KOL2016/gasgolf
-- **HackQuest project:** https://www.hackquest.io/zh-cn/projects/GasGolf
+- **HackQuest project:** https://www.hackquest.io/zh-cn/projects/GasGolf-qYx0xw
 - **Demo video (58s):** [docs/demo_video.mp4](docs/demo_video.mp4)
 - **Reference code:** Python 3.11+ orchestrator and Bittensor 10.5 neurons; Node.js + `@ethereumjs/evm` execution harness.
 
