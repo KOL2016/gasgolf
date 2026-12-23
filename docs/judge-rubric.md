@@ -2,7 +2,7 @@
 
 **One-line pitch.** GasGolf is a Bittensor subnet that turns EVM runtime-bytecode gas optimization into a verifiable market: validators publish real tasks, miners submit equivalent lower-gas bytecode, and an EVM differential evaluator scores each submission with deterministic attestations.
 
-**Links.** Canonical repository: https://github.com/KOL2016/gasgolf · HackQuest project: https://www.hackquest.io/zh-cn/projects/GasGolf · Testnet NetUID: **758** (`wss://test.finney.opentensor.ai:443`).
+**Links.** Canonical repository: https://github.com/KOL2016/gasgolf · HackQuest project: https://www.hackquest.io/zh-cn/projects/GasGolf-qYx0xw · Testnet NetUID: **758** (`wss://test.finney.opentensor.ai:443`).
 
 ## Track 1 scoring map
 
