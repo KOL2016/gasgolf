@@ -2,8 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -17,6 +18,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
+      - run: npm run smoke
       - run: python -m pip install --upgrade pip
       - run: python -m pip install pytest
       - run: python -m pytest -q
